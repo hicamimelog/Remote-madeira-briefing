@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Remote Madeira — Briefing</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #f7f5f0;
+    --surface:  #ffffff;
+    --surface2: #eeebe4;
+    --border:   #d4cfc4;
+    --accent:   #2d5016;
+    --accent2:  #4a7c20;
+    --danger:   #8b2000;
+    --text:     #1a1a14;
+    --muted:    #6b6858;
+    --white:    #ffffff;
+    --stripe-bg:   #e8f4e8;
+    --stripe-text: #1a4a1a;
+    --wa-bg:       #fde8e0;
+    --wa-text:     #7a1a00;
+    --note-bg:     #fdf6e0;
+    --note-text:   #5a4500;
+    --note-border: #e8d080;
+  }
+  html, body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 16px; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+  #progress-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--border); z-index: 100; }
+  #progress-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; width: 0%; }
+
+  #topnav { position: fixed; top: 3px; left: 0; right: 0; padding: 0.9rem 1.4rem; display: flex; justify-content: space-between; align-items: center; background: var(--bg); z-index: 99; border-bottom: 1px solid var(--border); }
+  #nav-brand { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 700; color: var(--accent); letter-spacing: 0.06em; }
+  #nav-step { font-size: 0.72rem; color: var(--muted); }
+
+  #app { padding-top: 70px; padding-bottom: 110px; min-height: 100vh; }
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  .screen-inner { padding: 2rem 1.4rem; max-width: 600px; margin: 0 auto; }
+
+  /* INTRO */
+  .intro-tag { font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent2); text-transform: uppercase; margin-bottom: 0.8rem; }
+  .intro-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 700; color: var(--text); line-height: 1.15; margin-bottom: 0.8rem; }
+  .intro-sub { font-size: 0.92rem; color: var(--muted); line-height: 1.7; }
+  .intro-divider { width: 40px; height: 2px; background: var(--accent); margin: 1.4rem 0; }
+  .intro-body { font-size: 0.92rem; line-height: 1.8; color: var(--text); }
+  .intro-body p { margin-bottom: 0.8rem; }
+  .steps-list { margin: 1.4rem 0; display: flex; flex-direction: column; gap: 0.7rem; }
+  .step-item { display: flex; gap: 1rem; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.1rem; }
+  .step-num { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--accent); font-weight: 700; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+  .step-text { font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+  .step-text strong { color: var(--text); display: block; font-weight: 600; margin-bottom: 0.15rem; }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 1.5rem; }
+  .section-tag { font-size: 0.62rem; letter-spacing: 0.18em; color: var(--accent2); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 700; color: var(--text); line-height: 1.2; margin-bottom: 0.5rem; }
+  .section-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+  /* CONFIRMED */
+  .confirmed-list { display: flex; flex-direction: column; gap: 0.45rem; margin: 1.1rem 0; }
+  .confirmed-item { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+  .confirmed-icon { color: var(--accent2); font-size: 0.85rem; flex-shrink: 0; margin-top: 2px; font-weight: 700; }
+  .confirmed-text { font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+
+  /* SITEMAP */
+  .sitemap-table { width: 100%; border-collapse: collapse; margin: 1rem 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .sitemap-table th { background: var(--accent); color: #ffffff; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.7rem 0.9rem; text-align: left; font-weight: 500; }
+  .sitemap-table td { padding: 0.6rem 0.9rem; font-size: 0.85rem; color: var(--text); border-top: 1px solid var(--border); }
+  .sitemap-table tr:nth-child(even) td { background: var(--surface2); }
+  .sitemap-table tr:nth-child(odd) td { background: var(--surface); }
+  .badge { display: inline-block; padding: 0.18rem 0.55rem; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .badge-stripe { background: var(--stripe-bg); color: var(--stripe-text); }
+  .badge-whatsapp { background: var(--wa-bg); color: var(--wa-text); }
+  .badge-neutral { background: var(--surface2); color: var(--muted); }
+  .badge-checkout { background: #e0eaf8; color: #1a2e5a; }
+
+  /* APPROVAL */
+  .approval-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; margin: 1.2rem 0; }
+  .approval-label { font-size: 0.78rem; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.8rem; font-weight: 500; }
+  .approval-options { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .approval-btn { padding: 0.65rem 1.1rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.88rem; cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+  .approval-btn.selected-ok { background: var(--stripe-bg); border-color: var(--accent2); color: var(--stripe-text); font-weight: 500; }
+  .approval-btn.selected-comment { background: #fff8e0; border-color: #c0a000; color: #5a4000; font-weight: 500; }
+  .approval-textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 0.8rem; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; resize: vertical; min-height: 90px; outline: none; line-height: 1.6; margin-top: 0.8rem; }
+  .approval-textarea:focus { border-color: var(--accent); }
+  .approval-textarea::placeholder { color: var(--muted); }
+
+  /* PRODUCT BLOCK */
+  .product-block { margin-bottom: 1.2rem; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .product-header { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.1rem; background: var(--accent); }
+  .product-name { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 700; color: #ffffff; }
+  .product-fields { background: var(--surface); }
+  .field-row { border-bottom: 1px solid var(--border); }
+  .field-row:last-child { border-bottom: none; }
+  .field-label { font-size: 0.68rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; padding: 0.65rem 1rem 0.15rem; font-weight: 500; }
+  .field-input { width: 100%; background: transparent; border: none; color: var(--text); padding: 0.2rem 1rem 0.65rem; font-size: 0.92rem; font-family: 'DM Sans', sans-serif; outline: none; resize: none; line-height: 1.5; }
+  .field-input::placeholder { color: var(--border); }
+
+  /* QUESTION */
+  .question-card { margin-bottom: 1.2rem; }
+  .q-label { font-size: 0.75rem; letter-spacing: 0.07em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.45rem; font-weight: 500; }
+  .q-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 0.85rem 1rem; font-size: 0.92rem; font-family: 'DM Sans', sans-serif; outline: none; resize: vertical; line-height: 1.6; transition: border-color 0.15s; -webkit-appearance: none; }
+  .q-input:focus { border-color: var(--accent); }
+  .q-input::placeholder { color: var(--muted); }
+
+  /* CHOICE */
+  .choice-group { display: flex; flex-direction: column; gap: 0.55rem; }
+  .choice-btn { padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--text); text-align: left; cursor: pointer; font-size: 0.9rem; font-family: 'DM Sans', sans-serif; transition: all 0.15s; -webkit-tap-highlight-color: transparent; line-height: 1.4; }
+  .choice-btn .choice-main { font-weight: 500; color: var(--text); display: block; }
+  .choice-btn .choice-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; display: block; }
+  .choice-btn.selected { border-color: var(--accent); background: #edf4e6; }
+  .choice-btn.selected .choice-main { color: var(--accent); }
+  .choice-btn.selected .choice-sub { color: var(--accent2); }
+
+  /* NOTE */
+  .note-box { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 8px; padding: 0.85rem 1rem; font-size: 0.84rem; color: var(--note-text); line-height: 1.6; margin: 0.9rem 0; }
+
+  /* SUBSECTION */
+  .subsection-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; color: var(--accent); margin: 1.8rem 0 0.9rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent); }
+
+  /* STRIPE INPUT */
+  .stripe-input-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-bottom: 0.7rem; }
+  .stripe-key-label { font-size: 0.68rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 0.45rem; font-weight: 500; }
+  .stripe-key-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 0.75rem 1rem; font-size: 0.82rem; font-family: monospace; outline: none; -webkit-appearance: none; }
+  .stripe-key-input:focus { border-color: var(--accent); }
+  .stripe-key-input::placeholder { color: var(--muted); }
+
+  /* BOTTOM NAV */
+  #bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; padding: 0.9rem 1.4rem 1.4rem; background: var(--bg); border-top: 1px solid var(--border); display: flex; gap: 0.7rem; z-index: 99; }
+  .btn-back { flex: 0 0 52px; padding: 0.9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--muted); cursor: pointer; font-size: 1rem; font-family: 'DM Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+  .btn-next { flex: 1; padding: 0.9rem; background: var(--accent); border: none; border-radius: 12px; color: #ffffff; cursor: pointer; font-size: 0.95rem; font-weight: 500; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; -webkit-tap-highlight-color: transparent; }
+
+  /* DONE */
+  .done-hero { text-align: center; padding: 2rem 0 1.5rem; }
+  .done-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .done-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--text); font-weight: 700; margin-bottom: 0.5rem; }
+  .done-sub { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+  .email-setup { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin: 1.5rem 0; }
+  .email-setup-title { font-size: 0.75rem; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 1rem; font-weight: 500; }
+  .email-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 0.8rem 1rem; font-size: 0.92rem; font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 0.7rem; -webkit-appearance: none; }
+  .email-input:focus { border-color: var(--accent); }
+  .emailjs-note { font-size: 0.78rem; color: var(--muted); line-height: 1.5; margin-top: 0.5rem; }
+  .emailjs-note a { color: var(--accent); text-decoration: none; }
+  .emailjs-note code { background: var(--surface2); padding: 0.1rem 0.3rem; border-radius: 3px; color: var(--accent); font-size: 0.75rem; }
+  .btn-send { width: 100%; padding: 1rem; background: var(--accent); border: none; border-radius: 12px; color: #ffffff; font-size: 1rem; font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 0.5rem; transition: opacity 0.15s; }
+  .btn-send:disabled { opacity: 0.4; }
+  .send-status { text-align: center; margin-top: 1rem; font-size: 0.88rem; }
+  .send-status.success { color: var(--accent2); }
+  .send-status.error { color: var(--danger); }
+  .summary-section { margin-bottom: 1.4rem; }
+  .summary-section-title { font-size: 0.68rem; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; margin-bottom: 0.6rem; padding-bottom: 0.35rem; border-bottom: 2px solid var(--accent); font-weight: 600; }
+  .summary-item { margin-bottom: 0.55rem; }
+  .summary-key { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.08rem; }
+  .summary-val { font-size: 0.88rem; color: var(--text); white-space: pre-wrap; line-height: 1.5; }
+  .midias-block { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; margin-bottom: 1.4rem; font-size: 0.88rem; line-height: 2; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="topnav">
+  <div id="nav-brand">Remote Madeira</div>
+  <div id="nav-step">Briefing — Fase 04</div>
+</div>
+
+<div id="app">
+
+  <!-- 0: INTRO -->
+  <div class="screen active" id="screen-0">
+    <div class="screen-inner">
+      <div class="intro-tag">Remote Madeira · Briefing Fase 04</div>
+      <h1 class="intro-title">Vamos construir o teu site juntos</h1>
+      <p class="intro-sub">Este briefing foi preparado pela Camila para tornar o processo mais eficiente e garantir que nenhum detalhe fica por definir antes do desenvolvimento começar.</p>
+      <div class="intro-divider"></div>
+      <div class="intro-body">
+        <p>Quanto mais completo for este briefing, menos interrupções durante o projeto — e melhor fica o resultado final.</p>
+        <p>Demora aproximadamente <strong>15 a 20 minutos</strong>.</p>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>Revisão e aprovação</strong>Confirma o que já foi definido — sitemap e fluxo de compra.</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>Informações dos produtos</strong>Preços, horários e capacidade de cada tour.</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>Políticas, branding e mídias</strong>Cancelamentos, logótipo, fotos e tom do site.</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>Detalhes técnicos</strong>Stripe, WhatsApp e acesso ao domínio.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1: CONFIRMADOS -->
+  <div class="screen" id="screen-1">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 1 de 4 · Revisão</div>
+        <h2 class="section-title">O que já está confirmado</h2>
+        <p class="section-desc">Estas informações foram definidas nas nossas conversas. Confirma se está tudo correto.</p>
+      </div>
+      <div class="confirmed-list">
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">Plataforma: WordPress + WooCommerce + Stripe</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">Domínio: remotemadeira.com (GoDaddy)</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">Idioma: inglês</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">Nível 2 — pagamento direto online via Stripe</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">Níveis 3 e 4 — botão direciona para mensagem no WhatsApp</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">Pagamento: 100% no momento da reserva, sem depósito</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">E-mails automáticos: confirmação ao cliente + alerta ao Marcos</span></div>
+        <div class="confirmed-item"><span class="confirmed-icon">✓</span><span class="confirmed-text">3 produtos: Coasteering, Canyoning, Rock Climbing (Níveis 2, 3 e 4)</span></div>
+      </div>
+      <div class="approval-block">
+        <div class="approval-label">Está tudo correto?</div>
+        <div class="approval-options">
+          <button class="approval-btn" onclick="setApproval('confirmed','ok',this)">✓ Está tudo certo</button>
+          <button class="approval-btn" onclick="setApproval('confirmed','comment',this)">✏️ Quero comentar</button>
+        </div>
+        <textarea class="approval-textarea" id="comment-confirmed" placeholder="Escreve aqui o teu comentário ou correção..." style="display:none"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2: SITEMAP -->
+  <div class="screen" id="screen-2">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 1 de 4 · Revisão</div>
+        <h2 class="section-title">Sitemap do site</h2>
+        <p class="section-desc">Todas as páginas planeadas com o fluxo de compra por nível. Confirma se está correto.</p>
+      </div>
+      <table class="sitemap-table">
+        <thead><tr><th>Página</th><th>Fluxo</th></tr></thead>
+        <tbody>
+          <tr><td>Home</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>Tours (listagem)</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>Coasteering Nível 2</td><td><span class="badge badge-stripe">Stripe</span></td></tr>
+          <tr><td>Coasteering Nível 3</td><td><span class="badge badge-whatsapp">WhatsApp</span></td></tr>
+          <tr><td>Coasteering Nível 4</td><td><span class="badge badge-whatsapp">WhatsApp</span></td></tr>
+          <tr><td>Canyoning Nível 2</td><td><span class="badge badge-stripe">Stripe</span></td></tr>
+          <tr><td>Canyoning Nível 3</td><td><span class="badge badge-whatsapp">WhatsApp</span></td></tr>
+          <tr><td>Canyoning Nível 4</td><td><span class="badge badge-whatsapp">WhatsApp</span></td></tr>
+          <tr><td>Rock Climbing Nível 2</td><td><span class="badge badge-stripe">Stripe</span></td></tr>
+          <tr><td>Rock Climbing Nível 3</td><td><span class="badge badge-whatsapp">WhatsApp</span></td></tr>
+          <tr><td>Rock Climbing Nível 4</td><td><span class="badge badge-whatsapp">WhatsApp</span></td></tr>
+          <tr><td>About</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>FAQ</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>Contact</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>Checkout</td><td><span class="badge badge-checkout">WooCommerce</span></td></tr>
+          <tr><td>Confirmação de compra</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>Política de Privacidade</td><td><span class="badge badge-neutral">—</span></td></tr>
+          <tr><td>Termos e Condições</td><td><span class="badge badge-neutral">—</span></td></tr>
+        </tbody>
+      </table>
+      <div class="note-box">Nível 2 → compra direta → e-mail ao cliente + e-mail ao Marcos. Níveis 3 e 4 → botão abre WhatsApp do Marcos.</div>
+      <div class="approval-block">
+        <div class="approval-label">O sitemap está correto?</div>
+        <div class="approval-options">
+          <button class="approval-btn" onclick="setApproval('sitemap','ok',this)">✓ Confirmado</button>
+          <button class="approval-btn" onclick="setApproval('sitemap','comment',this)">✏️ Tenho algo a alterar</button>
+        </div>
+        <textarea class="approval-textarea" id="comment-sitemap" placeholder="O que queres alterar?" style="display:none"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3: COASTEERING -->
+  <div class="screen" id="screen-3">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 2 de 4 · Produtos</div>
+        <h2 class="section-title">Coasteering</h2>
+        <p class="section-desc">Preenche apenas o que falta ou o que queres atualizar em relação ao site atual.</p>
+      </div>
+      <div id="coasteering-fields"></div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre o Coasteering?</div>
+      <textarea class="q-input" id="extra-coasteering" placeholder="Adiciona aqui..." rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 4: CANYONING -->
+  <div class="screen" id="screen-4">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 2 de 4 · Produtos</div>
+        <h2 class="section-title">Canyoning</h2>
+        <p class="section-desc">Preenche apenas o que falta ou o que queres atualizar em relação ao site atual.</p>
+      </div>
+      <div id="canyoning-fields"></div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre o Canyoning?</div>
+      <textarea class="q-input" id="extra-canyoning" placeholder="Adiciona aqui..." rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 5: ROCK CLIMBING -->
+  <div class="screen" id="screen-5">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 2 de 4 · Produtos</div>
+        <h2 class="section-title">Rock Climbing</h2>
+        <p class="section-desc">Preenche apenas o que falta ou o que queres atualizar em relação ao site atual.</p>
+      </div>
+      <div id="rockclimbing-fields"></div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre o Rock Climbing?</div>
+      <textarea class="q-input" id="extra-rockclimbing" placeholder="Adiciona aqui..." rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 6: POLÍTICAS -->
+  <div class="screen" id="screen-6">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 3 de 4 · Políticas</div>
+        <h2 class="section-title">Políticas</h2>
+        <p class="section-desc">Estas políticas aparecem no site e protegem tanto o cliente como a tua empresa.</p>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Política de cancelamento e reembolso</div>
+        <textarea class="q-input" id="politica-cancelamento" rows="4" placeholder="Ex: cancelamento gratuito até 48h antes. Sem reembolso depois. Se cancelares por mau tempo, reembolso total."></textarea>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Política de segurança</div>
+        <textarea class="q-input" id="politica-seguranca" rows="4" placeholder="Do que se responsabiliza a empresa? Seguro incluído? Equipamentos certificados? Guias licenciados?"></textarea>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Emites fatura ao cliente?</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('fatura','sim-nif',this)"><span class="choice-main">✅ Sim — pedimos NIF ao cliente</span></button>
+          <button class="choice-btn" onclick="selectChoice('fatura','sim-auto',this)"><span class="choice-main">📄 Sim — fatura automática sem NIF</span></button>
+          <button class="choice-btn" onclick="selectChoice('fatura','nao',this)"><span class="choice-main">❌ Não</span></button>
+        </div>
+      </div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre políticas?</div>
+      <textarea class="q-input" id="extra-politicas" placeholder="Adiciona aqui..." rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 7: BRANDING -->
+  <div class="screen" id="screen-7">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 3 de 4 · Branding</div>
+        <h2 class="section-title">Branding</h2>
+        <p class="section-desc">Define a identidade visual e o tom de comunicação do site.</p>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Manual de marca</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('manual','tenho',this);toggleCores(false);toggleManual(true)"><span class="choice-main">✅ Tenho manual — vou enviar</span></button>
+          <button class="choice-btn" onclick="selectChoice('manual','cores',this);toggleCores(true);toggleManual(false)"><span class="choice-main">🎨 Vou definir as cores e a fonte</span></button>
+          <button class="choice-btn" onclick="selectChoice('manual','camila',this);toggleCores(false);toggleManual(false)"><span class="choice-main">✨ A Camila escolhe com base no projeto</span></button>
+        </div>
+        <div id="manual-field" style="display:none;margin-top:0.9rem">
+          <div class="q-label">Link do Drive com o manual de marca</div>
+          <input type="text" class="q-input" id="manual-link" placeholder="drive.google.com/...">
+        </div>
+        <div id="cores-field" style="display:none;margin-top:0.9rem">
+          <div class="q-label">Indica as cores (RGB ou CMYK)</div>
+          <textarea class="q-input" id="cores-valores" rows="3" placeholder="Ex: Cor principal — RGB 34, 85, 60&#10;Cor secundária — RGB 210, 180, 80&#10;Preferência de fonte?"></textarea>
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Logótipo</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('logo','tenho',this);toggleLogo(true)"><span class="choice-main">✅ Tenho PNG com fundo transparente</span></button>
+          <button class="choice-btn" onclick="selectChoice('logo','nao',this);toggleLogo(false)"><span class="choice-main">❌ Não tenho / preciso refazer</span></button>
+        </div>
+        <div id="logo-field" style="display:none;margin-top:0.9rem">
+          <div class="q-label">Link do Drive com o logótipo</div>
+          <input type="text" class="q-input" id="logo-link" placeholder="drive.google.com/...">
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Tom do site</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('tom','inspiracional',this)"><span class="choice-main">🏔️ Inspiracional</span><span class="choice-sub">«Quero viver isto» — foco nas experiências e paisagens</span></button>
+          <button class="choice-btn" onclick="selectChoice('tom','seller',this)"><span class="choice-main">🛒 Seller</span><span class="choice-sub">«Vou reservar agora» — foco em preços e processo simples</span></button>
+          <button class="choice-btn" onclick="selectChoice('tom','equilibrio',this)"><span class="choice-main">⚖️ Equilíbrio dos dois</span></button>
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Sites de referência</div>
+        <textarea class="q-input" id="referencias" rows="3" placeholder="Sites que gostas esteticamente. Podem ser de qualquer setor."></textarea>
+      </div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre branding?</div>
+      <textarea class="q-input" id="extra-branding" placeholder="Adiciona aqui..." rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 8: AUDIÊNCIA & SEO -->
+  <div class="screen" id="screen-8">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 3 de 4 · Audiência & SEO</div>
+        <h2 class="section-title">Audiência & SEO</h2>
+        <p class="section-desc">Ajuda-nos a escrever os textos certos e a aparecer nas pesquisas certas.</p>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Faixa etária predominante dos teus clientes</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('idade','18-25',this)"><span class="choice-main">18 – 25 anos</span></button>
+          <button class="choice-btn" onclick="selectChoice('idade','25-35',this)"><span class="choice-main">25 – 35 anos</span></button>
+          <button class="choice-btn" onclick="selectChoice('idade','35-50',this)"><span class="choice-main">35 – 50 anos</span></button>
+          <button class="choice-btn" onclick="selectChoice('idade','50+',this)"><span class="choice-main">50+ anos</span></button>
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Queres comentar algo sobre o teu público?</div>
+        <textarea class="q-input" id="publico-comentario" rows="3" placeholder="Ex: maioria são turistas europeus, casais aventureiros, pessoas que já praticam desporto..."></textarea>
+      </div>
+      <div class="question-card">
+        <div class="q-label">O que achas que os teus clientes escrevem no Google para te encontrar?</div>
+        <textarea class="q-input" id="seo-keywords" rows="3" placeholder="Ex: canyoning Madeira, coasteering Portugal, adventure tours Madeira..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9: MÍDIAS -->
+  <div class="screen" id="screen-9">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 3 de 4 · Mídias</div>
+        <h2 class="section-title">Fotos e Vídeos</h2>
+        <p class="section-desc">Organiza os ficheiros numa pasta Google Drive e partilha o link abaixo. Separa por produto assim:</p>
+      </div>
+      <div class="midias-block">
+        Pasta: Remote Madeira — Mídias<br>
+        &nbsp;&nbsp;&nbsp;→ Coasteering Nível 2<br>
+        &nbsp;&nbsp;&nbsp;→ Coasteering Nível 3<br>
+        &nbsp;&nbsp;&nbsp;→ Coasteering Nível 4<br>
+        &nbsp;&nbsp;&nbsp;→ Canyoning Nível 2<br>
+        &nbsp;&nbsp;&nbsp;→ Canyoning Nível 3<br>
+        &nbsp;&nbsp;&nbsp;→ Canyoning Nível 4<br>
+        &nbsp;&nbsp;&nbsp;→ Rock Climbing Nível 2<br>
+        &nbsp;&nbsp;&nbsp;→ Rock Climbing Nível 3<br>
+        &nbsp;&nbsp;&nbsp;→ Rock Climbing Nível 4<br>
+        &nbsp;&nbsp;&nbsp;→ Fotos gerais / paisagens<br>
+        &nbsp;&nbsp;&nbsp;→ Equipa e Marcos (About)
+      </div>
+      <div class="question-card">
+        <div class="q-label">Estado atual das mídias</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('midias','prontas',this)"><span class="choice-main">✅ Prontas e organizadas</span></button>
+          <button class="choice-btn" onclick="selectChoice('midias','parcial',this)"><span class="choice-main">⚠️ Tenho algumas, faltam outras</span></button>
+          <button class="choice-btn" onclick="selectChoice('midias','nao',this)"><span class="choice-main">❌ Ainda não tenho</span></button>
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Link da pasta</div>
+        <input type="text" class="q-input" id="link-pasta" placeholder="drive.google.com/...">
+      </div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre mídias?</div>
+      <textarea class="q-input" id="extra-midias" placeholder="Adiciona aqui..." rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 10: ABOUT -->
+  <div class="screen" id="screen-10">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 4 de 4 · Sobre a Remote Madeira</div>
+        <h2 class="section-title">Sobre ti</h2>
+        <p class="section-desc">Esta informação é usada na página About e nos textos do site. Quanto mais contares, melhor fica.</p>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Porque escolheriam a Remote Madeira?</div>
+        <textarea class="q-input" id="about-porqueescolher" rows="4" placeholder="O que ofereces que outros não oferecem? O que torna a experiência especial?"></textarea>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Qual é a tua diferença face à concorrência?</div>
+        <textarea class="q-input" id="about-diferenca" rows="4" placeholder="Ex: grupos pequenos, guias locais, percursos exclusivos, atenção personalizada..."></textarea>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Certificados e anos de experiência</div>
+        <textarea class="q-input" id="about-certificados" rows="3" placeholder="Ex: 8 anos de experiência, certificado pela Federação Portuguesa de Montanhismo, primeiros socorros..."></textarea>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Conta sobre ti!</div>
+        <textarea class="q-input" id="about-historia" rows="5" placeholder="Quem és, de onde és, como começaste, o que te move... à vontade para escrever em português ou inglês."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11: TÉCNICO -->
+  <div class="screen" id="screen-11">
+    <div class="screen-inner">
+      <div class="section-header">
+        <div class="section-tag">Fase 4 de 4 · Técnico</div>
+        <h2 class="section-title">Detalhes técnicos</h2>
+        <p class="section-desc">Necessário para configurar pagamentos, notificações e domínio.</p>
+      </div>
+      <div class="question-card">
+        <div class="q-label">O teu e-mail (alertas de reserva)</div>
+        <input type="email" class="q-input" id="email-marcos" placeholder="marcos@remotemadeira.com">
+      </div>
+      <div class="question-card">
+        <div class="q-label">WhatsApp (com código de país)</div>
+        <input type="text" class="q-input" id="whatsapp" placeholder="+351 912 345 678">
+      </div>
+      <div class="question-card">
+        <div class="q-label">Conta Stripe</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('stripe','sim',this)"><span class="choice-main">✅ Sim, já tenho conta Stripe</span></button>
+          <button class="choice-btn" onclick="selectChoice('stripe','nao',this)"><span class="choice-main">❌ Não, preciso criar</span><span class="choice-sub">Cria em stripe.com/register com os teus dados bancários portugueses</span></button>
+        </div>
+      </div>
+      <div class="subsection-title">Chaves de acesso Stripe</div>
+      <p style="font-size:0.88rem;color:var(--muted);line-height:1.6;margin-bottom:1rem">Para ligar o pagamento ao site, cola as tuas chaves aqui. Para as encontrar: stripe.com → login → Developers → API Keys.</p>
+      <div class="stripe-input-block">
+        <div class="stripe-key-label">Publishable Key</div>
+        <input type="text" class="stripe-key-input" id="stripe-pk" placeholder="pk_live_...">
+      </div>
+      <div class="stripe-input-block">
+        <div class="stripe-key-label">Secret Key</div>
+        <input type="password" class="stripe-key-input" id="stripe-sk" placeholder="sk_live_...">
+      </div>
+      <div class="note-box">As chaves são enviadas apenas para hi.camilamelo@gmail.com e para o teu e-mail. Nunca são partilhadas publicamente.</div>
+      <div class="subsection-title">Acesso ao domínio — GoDaddy</div>
+      <div class="question-card">
+        <div class="q-label">Como preferes dar acesso?</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('godaddy','delegado',this)"><span class="choice-main">🔑 Acesso delegado (recomendado)</span><span class="choice-sub">GoDaddy → Definições → Acesso delegado → Convidar hi.camilamelo@gmail.com</span></button>
+          <button class="choice-btn" onclick="selectChoice('godaddy','instrucoes',this)"><span class="choice-main">📋 Prefiro fazer eu com as tuas instruções</span><span class="choice-sub">A Camila envia os dados exatos quando o hosting estiver pronto</span></button>
+        </div>
+      </div>
+      <div class="note-box">Há alguma informação que queiras adicionar sobre a parte técnica?</div>
+      <textarea class="q-input" id="extra-tecnico" placeholder="Adiciona aqui..." rows="3"></textarea>
+
+      <div class="subsection-title">Avaliações & Prova Social</div>
+      <div class="question-card">
+        <div class="q-label">Tens perfil no Google My Business?</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('google','sim',this);toggleReview('google-link',true)"><span class="choice-main">✅ Sim</span></button>
+          <button class="choice-btn" onclick="selectChoice('google','nao',this);toggleReview('google-link',false)"><span class="choice-main">❌ Não</span></button>
+        </div>
+        <div id="google-link" style="display:none;margin-top:0.9rem">
+          <div class="q-label">Link do perfil Google</div>
+          <input type="text" class="q-input" id="google-url" placeholder="g.page/remotemadeira ou maps.google.com/...">
+        </div>
+      </div>
+      <div class="question-card">
+        <div class="q-label">Tens perfil no TripAdvisor?</div>
+        <div class="choice-group">
+          <button class="choice-btn" onclick="selectChoice('tripadvisor','sim',this);toggleReview('tripadvisor-link',true)"><span class="choice-main">✅ Sim</span></button>
+          <button class="choice-btn" onclick="selectChoice('tripadvisor','nao',this);toggleReview('tripadvisor-link',false)"><span class="choice-main">❌ Não</span></button>
+        </div>
+        <div id="tripadvisor-link" style="display:none;margin-top:0.9rem">
+          <div class="q-label">Link do perfil TripAdvisor</div>
+          <input type="text" class="q-input" id="tripadvisor-url" placeholder="tripadvisor.com/...">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12: DONE -->
+  <div class="screen" id="screen-12">
+    <div class="screen-inner">
+      <div class="done-hero">
+        <div class="done-icon">🏔️</div>
+        <h2 class="done-title">Briefing completo</h2>
+        <p class="done-sub">As tuas respostas serão enviadas para a Camila e para o teu e-mail.</p>
+      </div>
+      <div class="email-setup">
+        <div class="email-setup-title">Confirma o teu e-mail</div>
+        <input type="email" class="email-input" id="send-email-marcos" placeholder="O teu e-mail (Marcos)">
+        <input type="email" class="email-input" value="hi.camilamelo@gmail.com" readonly style="opacity:0.45;cursor:not-allowed">
+        <div class="emailjs-note">As respostas são enviadas para hi.camilamelo@gmail.com e para o teu e-mail.</div>
+      </div>
+      <button class="btn-send" id="btn-send" onclick="sendEmail()">Enviar respostas →</button>
+      <div class="send-status" id="send-status"></div>
+      <div style="margin-top:2rem" id="summary-wrapper"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="bottom-nav">
+  <button class="btn-back" id="btn-back" onclick="goBack()">←</button>
+  <button class="btn-next" id="btn-next" onclick="goNext()">Começar →</button>
+</div>
+
+<script>
+const state = { approvals:{}, choices:{}, products:{} };
+let cur = 0;
+const TOTAL = 13;
+
+const PRODUCTS = [
+  { id:'coasteering',  label:'Coasteering',   container:'coasteering-fields' },
+  { id:'canyoning',    label:'Canyoning',      container:'canyoning-fields' },
+  { id:'rockclimbing', label:'Rock Climbing',  container:'rockclimbing-fields' },
+];
+
+function buildProductFields() {
+  PRODUCTS.forEach(p => {
+    const c = document.getElementById(p.container);
+    [2,3,4].forEach(lvl => {
+      const isStripe = lvl === 2;
+      const bid = `${p.id}-n${lvl}`;
+      const fields = isStripe
+        ? [{key:'preco',label:'Preço por pessoa',ph:'Ex: €45'},
+           {key:'minimo',label:'Mínimo de pessoas',ph:'Ex: 1 (funciona individual)'},
+           {key:'maximo',label:'Máximo de pessoas',ph:'Ex: 8'},
+           {key:'horarios',label:'Horários de saída',ph:'Ex: 9h e 14h, Terça a Domingo'},
+           {key:'atualizar',label:'Informação a atualizar',ph:'Algo no site atual que está errado ou desatualizado?'}]
+        : [{key:'preco',label:'Preço indicativo',ph:'Ex: a partir de €60 (para mostrar no site)'},
+           {key:'horarios',label:'Horários habituais',ph:'Ex: sob marcação, manhãs'},
+           {key:'atualizar',label:'Informação a atualizar',ph:'Algo no site atual que está errado ou desatualizado?'}];
+
+      const badge = isStripe
+        ? `<span class="badge badge-stripe">Stripe</span>`
+        : `<span class="badge badge-whatsapp">WhatsApp</span>`;
+
+      const el = document.createElement('div');
+      el.className = 'product-block';
+      el.innerHTML = `
+        <div class="product-header">
+          <div class="product-name">${p.label} — Nível ${lvl}</div>${badge}
+        </div>
+        <div class="product-fields">
+          ${fields.map(f=>`
+            <div class="field-row">
+              <div class="field-label">${f.label}</div>
+              <textarea class="field-input" id="${bid}-${f.key}" rows="1" placeholder="${f.ph}"
+                oninput="autoResize(this);saveP('${bid}','${f.key}',this.value)"></textarea>
+            </div>`).join('')}
+        </div>`;
+      c.appendChild(el);
+    });
+  });
+}
+
+function autoResize(el){el.style.height='auto';el.style.height=el.scrollHeight+'px';}
+function saveP(bid,k,v){if(!state.products[bid])state.products[bid]={};state.products[bid][k]=v;}
+
+function setApproval(key,type,btn){
+  btn.parentElement.querySelectorAll('.approval-btn').forEach(b=>b.classList.remove('selected-ok','selected-comment'));
+  btn.classList.add(type==='ok'?'selected-ok':'selected-comment');
+  const ta=document.getElementById('comment-'+key);
+  if(ta)ta.style.display=type==='comment'?'block':'none';
+  state.approvals[key]=type;
+}
+
+function selectChoice(g,v,btn){
+  btn.parentElement.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.choices[g]=v;
+}
+
+function toggleCores(show){document.getElementById('cores-field').style.display=show?'block':'none';}
+function toggleManual(show){document.getElementById('manual-field').style.display=show?'block':'none';}
+function toggleLogo(show){document.getElementById('logo-field').style.display=show?'block':'none';}
+function toggleReview(id,show){document.getElementById(id).style.display=show?'block':'none';}
+
+function showScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+n).classList.add('active');
+  window.scrollTo(0,0);
+  document.getElementById('progress-fill').style.width=Math.round((n/(TOTAL-1))*100)+'%';
+  const back=document.getElementById('btn-back');
+  const next=document.getElementById('btn-next');
+  const nav=document.getElementById('bottom-nav');
+  back.style.display=n===0?'none':'block';
+  if(n===TOTAL-1){nav.style.display='none';buildSummary();}
+  else{nav.style.display='flex';next.textContent=n===0?'Começar →':n===TOTAL-2?'Ver resumo →':'Continuar →';}
+}
+
+function goNext(){if(cur<TOTAL-1){cur++;showScreen(cur);}}
+function goBack(){if(cur>0){cur--;showScreen(cur);}}
+
+function buildSummary(){
+  const w=document.getElementById('summary-wrapper');
+  const sections=[
+    {title:'Revisão',items:[
+      ['Informações confirmadas',state.approvals.confirmed==='ok'?'✓ Aprovado':(document.getElementById('comment-confirmed')?.value||'—')],
+      ['Sitemap',state.approvals.sitemap==='ok'?'✓ Confirmado':(document.getElementById('comment-sitemap')?.value||'—')],
+    ]},
+  ];
+  const pi=[];
+  PRODUCTS.forEach(p=>{
+    [2,3,4].forEach(lvl=>{
+      const bid=`${p.id}-n${lvl}`;const d=state.products[bid]||{};
+      const parts=[d.preco?`Preço: ${d.preco}`:'',d.minimo?`Mín: ${d.minimo}`:'',d.maximo?`Máx: ${d.maximo}`:'',d.horarios?`Horários: ${d.horarios}`:'',d.atualizar?`Atualizar: ${d.atualizar}`:''].filter(Boolean).join('\n');
+      if(parts)pi.push([`${p.label} Nível ${lvl}`,parts]);
+    });
+    const ex=document.getElementById(`extra-${p.id}`)?.value;
+    if(ex)pi.push([`${p.label} — notas`,ex]);
+  });
+  if(pi.length)sections.push({title:'Produtos',items:pi});
+  sections.push({title:'Políticas',items:[
+    ['Cancelamento',document.getElementById('politica-cancelamento')?.value||'—'],
+    ['Segurança',document.getElementById('politica-seguranca')?.value||'—'],
+    ['Fatura',state.choices.fatura||'—'],
+    ['Notas',document.getElementById('extra-politicas')?.value||''],
+  ].filter(i=>i[1])});
+  sections.push({title:'Branding',items:[
+    ['Manual',state.choices.manual||'—'],
+    ['Link manual',document.getElementById('manual-link')?.value||''],
+    ['Cores',document.getElementById('cores-valores')?.value||''],
+    ['Logótipo',state.choices.logo||'—'],
+    ['Link logótipo',document.getElementById('logo-link')?.value||''],
+    ['Tom',state.choices.tom||'—'],
+    ['Referências',document.getElementById('referencias')?.value||'—'],
+    ['Notas',document.getElementById('extra-branding')?.value||''],
+  ].filter(i=>i[1])});
+  sections.push({title:'Audiência & SEO',items:[
+    ['Faixa etária',state.choices.idade||'—'],
+    ['Público',document.getElementById('publico-comentario')?.value||''],
+    ['Keywords',document.getElementById('seo-keywords')?.value||''],
+  ].filter(i=>i[1])});
+  sections.push({title:'Mídias',items:[
+    ['Estado',state.choices.midias||'—'],
+    ['Link',document.getElementById('link-pasta')?.value||'—'],
+    ['Notas',document.getElementById('extra-midias')?.value||''],
+  ].filter(i=>i[1])});
+  sections.push({title:'About',items:[
+    ['Porque escolher',document.getElementById('about-porqueescolher')?.value||''],
+    ['Diferença',document.getElementById('about-diferenca')?.value||''],
+    ['Certificados',document.getElementById('about-certificados')?.value||''],
+    ['História',document.getElementById('about-historia')?.value||''],
+  ].filter(i=>i[1])});
+  sections.push({title:'Técnico',items:[
+    ['E-mail',document.getElementById('email-marcos')?.value||'—'],
+    ['WhatsApp',document.getElementById('whatsapp')?.value||'—'],
+    ['Stripe',state.choices.stripe||'—'],
+    ['GoDaddy',state.choices.godaddy||'—'],
+    ['Google My Business',state.choices.google||'—'],
+    ['Google URL',document.getElementById('google-url')?.value||''],
+    ['TripAdvisor',state.choices.tripadvisor||'—'],
+    ['TripAdvisor URL',document.getElementById('tripadvisor-url')?.value||''],
+    ['Notas',document.getElementById('extra-tecnico')?.value||''],
+  ].filter(i=>i[1])});
+  w.innerHTML=sections.map(s=>`<div class="summary-section"><div class="summary-section-title">${s.title}</div>${s.items.map(i=>`<div class="summary-item"><div class="summary-key">${i[0]}</div><div class="summary-val">${i[1]}</div></div>`).join('')}</div>`).join('');
+}
+
+function buildBody(){
+  const L=['REMOTE MADEIRA — BRIEFING FASE 04\n'];
+  L.push('REVISÃO');
+  L.push('Confirmadas: '+(state.approvals.confirmed==='ok'?'Aprovado':(document.getElementById('comment-confirmed')?.value||'—')));
+  L.push('Sitemap: '+(state.approvals.sitemap==='ok'?'Confirmado':(document.getElementById('comment-sitemap')?.value||'—')));
+  L.push('\nPRODUTOS');
+  PRODUCTS.forEach(p=>{[2,3,4].forEach(lvl=>{const bid=`${p.id}-n${lvl}`;const d=state.products[bid]||{};if(Object.values(d).some(v=>v)){L.push(`\n${p.label} Nível ${lvl}`);if(d.preco)L.push(`  Preço: ${d.preco}`);if(d.minimo)L.push(`  Mínimo: ${d.minimo}`);if(d.maximo)L.push(`  Máximo: ${d.maximo}`);if(d.horarios)L.push(`  Horários: ${d.horarios}`);if(d.atualizar)L.push(`  Atualizar: ${d.atualizar}`);}});const ex=document.getElementById(`extra-${p.id}`)?.value;if(ex)L.push(`  Notas ${p.label}: ${ex}`);});
+  L.push('\nPOLÍTICAS');L.push('Cancelamento: '+(document.getElementById('politica-cancelamento')?.value||'—'));L.push('Segurança: '+(document.getElementById('politica-seguranca')?.value||'—'));L.push('Fatura: '+(state.choices.fatura||'—'));
+  L.push('\nBRANDING');L.push('Manual: '+(state.choices.manual||'—'));const ml=document.getElementById('manual-link')?.value;if(ml)L.push('Link manual: '+ml);const cv=document.getElementById('cores-valores')?.value;if(cv)L.push('Cores: '+cv);L.push('Logo: '+(state.choices.logo||'—'));const ll=document.getElementById('logo-link')?.value;if(ll)L.push('Link logo: '+ll);L.push('Tom: '+(state.choices.tom||'—'));L.push('Refs: '+(document.getElementById('referencias')?.value||'—'));
+  L.push('\nABOUT');const pe=document.getElementById('about-porqueescolher')?.value;if(pe)L.push('Porque escolher: '+pe);const ad=document.getElementById('about-diferenca')?.value;if(ad)L.push('Diferença: '+ad);const ac=document.getElementById('about-certificados')?.value;if(ac)L.push('Certificados: '+ac);const ah=document.getElementById('about-historia')?.value;if(ah)L.push('História: '+ah);
+  L.push('\nAUDIÊNCIA & SEO');L.push('Faixa etária: '+(state.choices.idade||'—'));const pc=document.getElementById('publico-comentario')?.value;if(pc)L.push('Público: '+pc);const kw=document.getElementById('seo-keywords')?.value;if(kw)L.push('Keywords: '+kw);
+  L.push('\nMÍDIAS');L.push('Estado: '+(state.choices.midias||'—'));L.push('Link: '+(document.getElementById('link-pasta')?.value||'—'));
+  L.push('\nTÉCNICO');L.push('Email: '+(document.getElementById('email-marcos')?.value||'—'));L.push('WhatsApp: '+(document.getElementById('whatsapp')?.value||'—'));L.push('Stripe: '+(state.choices.stripe||'—'));L.push('PK: '+(document.getElementById('stripe-pk')?.value||'—'));L.push('SK: '+(document.getElementById('stripe-sk')?.value||'—'));L.push('GoDaddy: '+(state.choices.godaddy||'—'));L.push('Google My Business: '+(state.choices.google||'—'));const gu=document.getElementById('google-url')?.value;if(gu)L.push('Google URL: '+gu);L.push('TripAdvisor: '+(state.choices.tripadvisor||'—'));const tu=document.getElementById('tripadvisor-url')?.value;if(tu)L.push('TripAdvisor URL: '+tu);
+  return L.join('\n');
+}
+
+async function sendEmail(){
+  const btn=document.getElementById('btn-send'),st=document.getElementById('send-status');
+  const em=document.getElementById('send-email-marcos').value;
+  if(!em){st.textContent='Por favor indica o teu e-mail.';st.className='send-status error';return;}
+  btn.disabled=true;btn.textContent='A enviar...';
+  emailjs.init('jECF-LyabAcAjLT4b');
+  try{
+    await emailjs.send('service_7b1vg49d','template_u0c3wfn',{to_email_marcos:em,to_email_camila:'hi.camilamelo@gmail.com',subject:'Remote Madeira — Briefing Completo',message:buildBody()});
+    st.textContent='✓ Enviado! Obrigado, Marcos.';st.className='send-status success';btn.textContent='✓ Enviado';
+  }catch(e){st.textContent='Configura o EmailJS com as tuas credenciais para ativar o envio.';st.className='send-status error';btn.disabled=false;btn.textContent='Tentar novamente';}
+}
+
+buildProductFields();
+showScreen(0);
+</script>
+</body>
+</html>
