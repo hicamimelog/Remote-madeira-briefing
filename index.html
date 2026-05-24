@@ -751,7 +751,7 @@ async function sendEmail(){
   const em=document.getElementById('send-email-marcos').value;
   if(!em){st.textContent='Por favor indica o teu e-mail.';st.className='send-status error';return;}
   btn.disabled=true;btn.textContent='A enviar...';
-  emailjs.init('jECF-LyabAcAjLT4b');
+  emailjs.init({publicKey: 'jECF-LyabAcAjLT4b', blockHeadless: false, limitRate: {id: 'app', throttle: 10000}});
   try{
     await emailjs.send('service_7b1vg49d','template_u0c3wfn',{to_email_marcos:em,to_email_camila:'hi.camilamelo@gmail.com',subject:'Remote Madeira — Briefing Completo',message:buildBody()});
     st.textContent='✓ Enviado! Obrigado, Marcos.';st.className='send-status success';btn.textContent='✓ Enviado';
