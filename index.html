@@ -753,7 +753,12 @@ async function sendEmail(){
   btn.disabled=true;btn.textContent='A enviar...';
   emailjs.init({publicKey: 'jECF-LyabAcAjLT4b', blockHeadless: false, limitRate: {id: 'app', throttle: 10000}});
   try{
-    await emailjs.send('service_7b1vg49d','template_u0c3wfn',{to_email_marcos:em,to_email_camila:'hi.camilamelo@gmail.com',subject:'Remote Madeira — Briefing Completo',message:buildBody()});
+    await fetch('https://script.google.com/macros/s/AKfycbzZ_xbYnfMWdth4QBpS2807lGxWNQx-XqGdm2uGMt_G0JJGYhd6RG83mXCl6B_dYGn2/exec', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({to_email_marcos:em, subject:'Remote Madeira — Briefing Completo', message:buildBody()}),
+      mode: 'no-cors'
+    });
     st.textContent='✓ Enviado! Obrigado, Marcos.';st.className='send-status success';btn.textContent='✓ Enviado';
   }catch(e){st.textContent='Configura o EmailJS com as tuas credenciais para ativar o envio.';st.className='send-status error';btn.disabled=false;btn.textContent='Tentar novamente';}
 }
